@@ -1,0 +1,80 @@
+
+name: Build Ansible 2.10.17 ARM64 Python 3.6
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Prepare directories
+        run: |
+          set -eux
+          mkdir -p dist/ansible-offline-arm64/packages
+
+      - name: Download Ansible source
+        run: |
+          set -eux
+          python -m pip download \
+            --no-deps \
+            --no-binary=:all: \
+            --dest dist/ansible-offline-arm64/packages \
+            ansible-base==2.10.17
+
+          ls -lh dist/ansible-offline-arm64/packages
+
+      - name: Download Python 3.6 ARM64 wheels
+        run: |
+          set -eux
+
+          python -m pip download \
+            --dest dist/ansible-offline-arm64/packages \
+            --only-binary=:all: \
+            --python-version 36 \
+            --implementation cp \
+            --abi cp36m \
+            --abi abi3 \
+            --abi none \
+            --platform manylinux2014_aarch64 \
+            --platform linux_aarch64 \
+            pip==21.3.1 \
+            setuptools==59.6.0 \
+            wheel==0.37.1 \
+            -r requirements-offline.txt
+
+          ls -lh dist/ansible-offline-arm64/packages
+
+      - name: Prepare offline installer
+        run: |
+          set -eux
+
+          cp requirements-offline.txt dist/ansible-offline-arm64/
+          cp install.sh verify.sh README.md dist/ansible-offline-arm64/
+
+          chmod +x dist/ansible-offline-arm64/install.sh
+          chmod +x dist/ansible-offline-arm64/verify.sh
+
+          test -f dist/ansible-offline-arm64/packages/ansible_base-2.10.17.tar.gz || \
+          test -f dist/ansible-offline-arm64/packages/ansible-base-2.10.17.tar.gz
+
+      - name: Create offline ZIP
+        run: |
+          cd dist
+          zip -r ansible-offline-arm64.zip ansible-offline-arm64
+
+      - name: Upload offline package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ansible-offline-arm64-python36
+          path: dist/ansible-offline-arm64.zip
+          retention-days: 30
