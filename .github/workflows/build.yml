@@ -1,0 +1,53 @@
+
+name: Build Ansible Core 2.11.12 offline bundle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download ARM64 Python 3.6 packages
+        run: |
+          set -eux
+
+          mkdir -p dist/ansible-offline-arm64/packages
+
+          python -m pip install "pip<26"
+
+          python -m pip download \
+            --dest dist/ansible-offline-arm64/packages \
+            --only-binary=:all: \
+            --python-version 36 \
+            --implementation cp \
+            --abi cp36m \
+            --abi abi3 \
+            --abi none \
+            --platform manylinux2014_aarch64 \
+            --platform manylinux2010_aarch64 \
+            --platform manylinux1_aarch64 \
+            --platform linux_aarch64 \
+            -r requirements-offline.txt
+
+          cp requirements-offline.txt dist/ansible-offline-arm64/
+          cp install.sh verify.sh README.md dist/ansible-offline-arm64/
+
+          cd dist
+          zip -r ansible-offline-arm64.zip ansible-offline-arm64
+
+      - name: Upload offline package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ansible-offline-arm64
+          path: dist/ansible-offline-arm64.zip
+          retention-days: 30
