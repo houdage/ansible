@@ -4,7 +4,7 @@ MarkupSafe==2.0.1
 PyYAML==6.0
 cryptography==3.4.8
 packaging==21.3
-pyparsing==3.0.9
+pyparsing==3.0.7
 resolvelib==0.5.4
 cffi==1.15.1
 pycparser==2.21
