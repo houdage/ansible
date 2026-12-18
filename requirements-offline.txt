@@ -1,16 +1,14 @@
-# Bootstrap tools that still support Python 3.6
 pip==21.3.1
 setuptools==59.6.0
 wheel==0.37.1
-
-# Ansible Core and pinned Python 3.6-compatible dependencies
-ansible-core==2.11.12
+ansible-base==2.10.17
 Jinja2==3.0.3
 MarkupSafe==2.0.1
 PyYAML==6.0
-cryptography==39.0.2
+cryptography==3.4.8
 packaging==21.3
 pyparsing==3.0.9
 resolvelib==0.5.4
 cffi==1.15.1
 pycparser==2.21
+six==1.16.0
